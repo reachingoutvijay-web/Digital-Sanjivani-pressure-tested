@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Sanjivani: notes and next layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --card:#FFFFFF;
+  --ink:#0A0A0A;
+  --ink-2:#333333;
+  --ink-3:#767676;
+  --line:#C7C7C7;
+  --line-2:#E4E4E4;
+  --teal:#0A0A0A;
+  --teal-bg:#F0F0F0;
+  --amber:#0A0A0A;
+  --amber-bg:#F0F0F0;
+
+  /* graph paper */
+  --grid:rgba(18,18,18,0.045);
+  --grid-strong:rgba(18,18,18,0.075);
+  --grid-size:26px;
+
+  /* strict type scale: every size on the page comes from this list */
+  --t-xs:12px;
+  --t-sm:14px;
+  --t-base:16px;
+  --t-md:18px;
+  --t-lg:21px;
+  --t-xl:27px;
+  --t-2xl:34px;
+  --t-3xl:46px;
+
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --serif:'Fraunces',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --nav-h:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 20px)}
+body{
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    linear-gradient(var(--grid-strong) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-strong) 1px,transparent 1px);
+  background-size:
+    var(--grid-size) var(--grid-size),
+    var(--grid-size) var(--grid-size),
+    calc(var(--grid-size)*5) calc(var(--grid-size)*5),
+    calc(var(--grid-size)*5) calc(var(--grid-size)*5);
+  background-position:-1px -1px,-1px -1px,-1px -1px,-1px -1px;
+  color:var(--ink);
+  font-family:var(--sans);font-size:var(--t-base);line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+::selection{background:var(--teal);color:#fff}
+
+/* ---------- layout ---------- */
+.wrap{max-width:780px;margin:0 auto;padding:0 24px}
+.wide{max-width:980px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.bar{
+  position:sticky;top:0;z-index:50;height:var(--nav-h);
+  background:rgba(255,255,255,.95);backdrop-filter:blur(6px);
+  border-bottom:1.5px solid var(--ink);
+}
+.bar .in{max-width:980px;margin:0 auto;padding:0 24px;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar .mark{font-family:var(--serif);font-weight:600;font-size:var(--t-md);letter-spacing:-.01em}
+.bar .mark span{color:var(--teal)}
+.bar select{
+  font-family:var(--sans);font-size:var(--t-sm);color:var(--ink-2);
+  background:var(--card);border:1px solid var(--line);border-radius:7px;
+  padding:7px 10px;max-width:60vw;cursor:pointer;
+}
+.bar select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#bar-fill{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--teal)}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 56px}
+.hero-text{max-width:600px}
+.kicker{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:18px}
+h1{font-family:var(--serif);font-weight:600;font-size:var(--t-3xl);line-height:1.1;letter-spacing:-.02em;margin-bottom:16px}
+.hero .sub{font-size:var(--t-lg);color:var(--ink-2);line-height:1.5;max-width:36em}
+
+.lead{
+  margin-top:36px;padding:24px 26px;background:var(--card);
+  border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:3px;
+  font-size:var(--t-md);color:var(--ink-2);line-height:1.6;
+}
+
+/* ---------- at a glance ---------- */
+.glance{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.glance div{background:var(--card);padding:18px 20px}
+.glance .n{font-family:var(--mono);font-size:var(--t-xl);color:var(--ink);line-height:1.15}
+.glance .l{font-size:var(--t-sm);color:var(--ink-3);margin-top:5px;line-height:1.4}
+
+/* ---------- contents ---------- */
+.toc{margin:56px 0 0;border-top:1px solid var(--line);padding-top:24px}
+.toc h2{font-family:var(--sans);font-weight:600;font-size:var(--t-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:14px}
+.toc ol{list-style:none;counter-reset:t;display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.toc li{counter-increment:t;border-bottom:1px solid var(--line-2)}
+.toc a{display:flex;gap:12px;padding:9px 0;font-size:var(--t-base);color:var(--ink-2);text-decoration:none}
+.toc a::before{content:counter(t,decimal-leading-zero);font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-3);padding-top:3px}
+.toc a:hover{color:var(--teal)}
+
+/* ---------- sections ---------- */
+section{padding:64px 0;border-top:1px solid var(--line)}
+.sec-num{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.14em;color:var(--ink-3);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:600;font-size:var(--t-2xl);line-height:1.18;letter-spacing:-.015em;margin-bottom:12px}
+h3{font-family:var(--sans);font-weight:600;font-size:var(--t-md);margin:34px 0 12px;letter-spacing:-.005em}
+h4{font-family:var(--sans);font-weight:600;font-size:var(--t-base);margin:0 0 6px}
+.dek{font-size:var(--t-md);color:var(--ink-2);line-height:1.6;max-width:38em}
+p{margin-bottom:14px;color:var(--ink-2)}
+p:last-child{margin-bottom:0}
+strong{color:var(--ink);font-weight:600}
+.mono{font-family:var(--mono);font-size:.94em;color:var(--ink);white-space:nowrap}
+
+/* key line: the one thing to remember */
+.key{
+  margin:26px 0;padding:16px 20px;background:var(--teal-bg);
+  border:1px solid var(--ink);border-left:4px solid var(--ink);
+  font-size:var(--t-md);color:var(--ink);line-height:1.55;
+}
+.key b{font-weight:600}
+
+/* fact rows */
+.facts{margin:20px 0;border-top:1px solid var(--line)}
+.facts .row{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:13px 0;border-bottom:1px solid var(--line-2);align-items:baseline}
+.facts .k{font-family:var(--mono);font-size:var(--t-sm);color:var(--ink)}
+.facts .v{font-size:var(--t-base);color:var(--ink-2);line-height:1.55}
+
+/* simple bullets */
+ul.list{list-style:none;margin:14px 0}
+ul.list li{position:relative;padding:7px 0 7px 20px;color:var(--ink-2);border-bottom:1px solid var(--line-2)}
+ul.list li::before{content:"";position:absolute;left:3px;top:17px;width:5px;height:5px;border-radius:50%;background:var(--ink-3)}
+ul.list li:last-child{border-bottom:none}
+
+/* cards */
+.cards{display:grid;gap:14px;margin:22px 0}
+.cards.c2{grid-template-columns:1fr 1fr}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:20px 22px}
+.card.lead-card{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.card .tag{display:inline-block;font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.card .tag.grey{color:var(--ink-3)}
+.card p{font-size:var(--t-sm);margin-bottom:0;line-height:1.55}
+.card .who{font-size:var(--t-xs);font-family:var(--sans);color:var(--ink-3);margin:6px 0 10px;letter-spacing:.01em}
+
+/* tables */
+.tbl-scroll{overflow-x:auto;margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:var(--t-sm);min-width:520px}
+caption{text-align:left;font-family:var(--sans);font-weight:600;font-size:var(--t-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding-bottom:12px}
+th{text-align:left;font-weight:600;font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:10px 14px 10px 0;border-bottom:1.5px solid var(--ink)}
+td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+td:first-child{color:var(--ink);font-weight:500}
+tbody tr:last-child td{border-bottom:1.5px solid var(--line)}
+
+/* quote */
+blockquote{
+  position:relative;margin:48px 0;padding:0 0 0 4px;
+  font-family:var(--serif);font-weight:500;font-size:var(--t-2xl);line-height:1.24;
+  letter-spacing:-.02em;color:var(--ink);max-width:20em;
+}
+blockquote::before{
+  content:"";display:block;width:40px;height:2px;background:var(--ink);margin-bottom:22px;
+}
+blockquote .attr{display:block;font-family:var(--mono);font-weight:400;font-size:var(--t-xs);color:var(--ink-3);margin-top:16px;letter-spacing:.06em;text-transform:uppercase}
+
+/* collapsible appendix folds */
+.fold-hint{font-size:var(--t-sm);color:var(--ink-3);margin:8px 0 6px}
+details.fold{border-top:1px solid var(--line)}
+details.fold:last-of-type{border-bottom:1px solid var(--line)}
+.fold summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 2px;font-family:var(--sans);font-weight:600;font-size:var(--t-md);color:var(--ink)}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"+";font-family:var(--mono);font-size:var(--t-lg);color:var(--teal);line-height:1}
+.fold[open] summary::after{content:"\2212"}
+.fold summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.fold-body{padding:0 0 26px}
+.fold-body>h3:first-child,.fold-body>.tbl-scroll:first-child{margin-top:0}
+
+/* note */
+.note{margin:24px 0;padding:16px 20px;background:var(--amber-bg);border:1px dashed var(--ink);font-size:var(--t-sm);color:var(--ink-2);line-height:1.6}
+.note b{color:var(--ink);font-weight:600}
+
+/* buyer sensitivity */
+.pill{display:inline-block;font-family:var(--mono);font-size:var(--t-xs);padding:2px 9px;border-radius:20px;letter-spacing:.04em;border:1px solid var(--ink)}
+.pill.blocked{background:var(--ink);color:#fff}
+.pill.low{background:#fff;color:var(--ink)}
+.pill.high{background:var(--ink);color:#fff;border-style:dashed;background:repeating-linear-gradient(45deg,#0A0A0A,#0A0A0A 4px,#333 4px,#333 8px)}
+
+/* calculator */
+.calc{margin:24px 0;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:5px}
+.calc .lab{font-size:var(--t-sm);color:var(--ink-2);margin-bottom:16px}
+.calc input[type=range]{width:100%;accent-color:var(--teal);margin-bottom:20px}
+.calc .out{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center}
+.calc .out .v{font-family:var(--mono);font-size:var(--t-xl);color:var(--ink);line-height:1.1}
+.calc .out .v small{font-size:var(--t-md);color:var(--ink-3)}
+.calc .out .k{font-size:var(--t-xs);color:var(--ink-3);margin-top:6px;line-height:1.4}
+.calc .fine{font-size:var(--t-xs);color:var(--ink-3);margin-top:18px}
+
+/* phases */
+.phase-row{display:grid;grid-template-columns:110px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line-2)}
+.phase-row .when{font-family:var(--mono);font-size:var(--t-xs);color:var(--teal);letter-spacing:.04em;padding-top:3px}
+
+/* questions */
+.q{border-bottom:1px solid var(--line)}
+.q:first-of-type{border-top:1px solid var(--line)}
+.q button{
+  width:100%;display:flex;align-items:baseline;gap:14px;padding:18px 0;
+  background:none;border:none;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink);
+}
+.q .qn{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-3)}
+.q .qt{flex:1;font-family:var(--serif);font-weight:600;font-size:var(--t-lg);line-height:1.3}
+.q .qi{font-size:var(--t-lg);color:var(--teal);transition:transform .3s ease;line-height:1}
+.q[open-state] .qi{transform:rotate(45deg)}
+.q .body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.q .body .inner{padding:0 0 20px 34px}
+.q .body p{font-size:var(--t-base)}
+.q textarea{
+  width:100%;margin-top:10px;min-height:76px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:4px;background:var(--card);
+  font-family:inherit;font-size:var(--t-sm);color:var(--ink);resize:vertical;line-height:1.55;
+}
+.q textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+
+/* footer */
+.cta{margin:36px 0 0}
+.cta-hint{font-size:var(--t-sm);color:var(--ink-3);margin:12px 0 0}
+.btn{
+  display:inline-block;font-family:var(--sans);font-weight:500;font-size:var(--t-sm);
+  padding:13px 24px;border-radius:5px;background:var(--teal);color:#fff;
+  border:1px solid var(--teal);cursor:pointer;transition:background .2s ease;
+}
+.btn:hover{background:#0F473F}
+footer{border-top:1px solid var(--line);padding:34px 0 70px;text-align:center}
+footer p{font-size:var(--t-sm);color:var(--ink-3)}
+
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:2px}
+
+/* inline monochrome figures */
+.figure{margin:26px 0 6px}
+.figure svg{display:block;width:100%;height:auto;overflow:visible}
+.figure .fcap{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.03em;color:var(--ink-3);margin-top:12px}
+.figure .stroke{fill:none;stroke:var(--ink);stroke-width:1.5}
+.figure .hair{fill:none;stroke:var(--ink);stroke-width:1;opacity:.35}
+.figure .fillink{fill:var(--ink)}
+.figure .flabel{font-family:var(--mono);font-size:11px;fill:var(--ink)}
+.figure .fmute{font-family:var(--mono);font-size:10px;fill:var(--ink-3)}
+.figure .fserif{font-family:var(--serif);font-weight:500;fill:var(--ink)}
+
+/* hero still figure */
+.hero-fig{margin:38px auto 0;max-width:300px}
+.hero-fig svg{display:block;width:100%;height:auto}
+
+/* sources */
+.srcs a{text-decoration:underline;text-underline-offset:3px;color:var(--ink);font-weight:500}
+.srcs a:hover{text-decoration-thickness:2px}
+.srcs .dom{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-3)}
+main a[target="_blank"].inline-link{text-decoration:underline;text-underline-offset:2px;color:var(--ink)}
+
+@media (max-width:720px){
+  :root{--t-3xl:32px;--t-2xl:25px;--t-xl:20px;--t-lg:18px;--t-md:17px}
+  .wrap,.wide{padding:0 18px}
+  .hero{padding:40px 0}
+  section{padding:48px 0}
+  .glance{grid-template-columns:1fr}
+  .toc ol{grid-template-columns:1fr}
+  .cards.c2,.cards.c3{grid-template-columns:1fr}
+  .facts .row,.phase-row{grid-template-columns:1fr;gap:4px}
+  .figure .flabel{font-size:12px}
+  .figure .fmute{font-size:11px}
+  .calc .out{grid-template-columns:1fr;gap:18px;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}*{transition:none!important}
+
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="in">
+    <div class="mark">Digital <span>Sanjivani</span></div>
+    <select id="jump" aria-label="Jump to a chapter"><option value="">Jump to chapter</option></select>
+  </div>
+  <div id="bar-fill"></div>
+</div>
+
+<main>
+<div class="wide">
+  <header class="hero">
+    <div class="hero-text">
+      <div class="kicker">Notes on the capstone</div>
+      <h1>Notes and next layers on Digital Sanjivani</h1>
+      <p class="sub">Layers I would add on top of your capstone before we take it to anyone.</p>
+    </div>
+
+    <figure class="hero-fig">
+      <svg viewBox="0 0 340 220" role="img" aria-label="Line drawing of an AR/VR headset">
+        <path d="M92 84 Q40 70 40 128 Q40 176 96 178" fill="none" stroke="#0A0A0A" stroke-width="1" opacity=".4"/>
+        <path d="M92 78 L120 58 L250 58 L276 78 Z" fill="none" stroke="#0A0A0A" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M276 78 L276 150 Q276 168 258 172 L250 58" fill="none" stroke="#0A0A0A" stroke-width="1" opacity=".5" stroke-linejoin="round"/>
+        <path d="M96 78 L258 78 Q276 78 276 96 L276 150 Q276 172 254 172 L108 172 Q84 172 84 148 L84 96 Q84 78 96 78 Z" fill="#fff" stroke="#0A0A0A" stroke-width="1.5" stroke-linejoin="round"/>
+        <ellipse cx="146" cy="122" rx="30" ry="34" fill="none" stroke="#0A0A0A" stroke-width="1.5"/>
+        <ellipse cx="214" cy="122" rx="30" ry="34" fill="none" stroke="#0A0A0A" stroke-width="1.5"/>
+        <path d="M104 92 Q180 80 256 92" fill="none" stroke="#0A0A0A" stroke-width="1" opacity=".3"/>
+        <path d="M180 156 Q180 168 170 172 M180 156 Q180 168 190 172" fill="none" stroke="#0A0A0A" stroke-width="1.5"/>
+      </svg>
+    </figure>
+
+    <div class="glance">
+      <div><div class="n">1:1,500</div><div class="l">Doctor to people ratio in India. WHO norm is 1:1,000.</div></div>
+      <div><div class="n">$4.48B → $12.63B</div><div class="l">India telemedicine market, 2026 to 2031. ~23% a year.</div></div>
+      <div><div class="n">₹35K → ₹4L</div><div class="l">Headset price range in India today. The cost the model has to absorb.</div></div>
+    </div>
+
+    <nav class="toc">
+      <h2>Contents</h2>
+      <ol id="toc-list"></ol>
+    </nav>
+  </header>
+</div>
+
+<!-- 01 -->
+<section id="c1"><div class="wrap">
+  <div class="sec-num">01</div>
+  <h2>What works, what to sharpen</h2>
+  <p class="dek">Five findings are strong enough to build the business around. Two framings need editing for buyers. Four threads need one more line each.</p>
+
+  <h3>The five findings</h3>
+  <div class="facts">
+    <div class="row"><div class="k">1:1,500</div><div class="v">Doctor to people ratio in India. WHO norm is 1:1,000. Worse in rural areas.</div></div>
+    <div class="row"><div class="k">Travel time</div><div class="v">Specialists lose time traveling for consults. Remote consult with AR fixes this.</div></div>
+    <div class="row"><div class="k">Elderly</div><div class="v">Elderly and mobility-impaired patients can't easily reach clinics. This group only grows.</div></div>
+    <div class="row"><div class="k">Safe practice</div><div class="v"><strong>The strongest point in the deck.</strong> Med students don't get enough safe practice. Best wedge to start with.</div></div>
+    <div class="row"><div class="k">Early warning</div><div class="v">AI on continuous vitals can catch problems early. Solid, and DS is well set up to deliver it.</div></div>
+  </div>
+
+  <h3>Two framings to sharpen</h3>
+  <p>Both are true. Neither makes a dean or hospital CTO sign.</p>
+  <ul class="list">
+    <li><strong>Emissions and parking.</strong> These sound like consumer perks, not health wins. Move them lower. Let the doctor shortage and mobility lead.</li>
+    <li><strong>Transit costs.</strong> Right point, needs a number. "Rural patients spend <span class="mono">₹400-800</span> and lose a workday per specialist visit" beats "transit costs exist".</li>
+  </ul>
+
+  <h3>Four threads to develop</h3>
+  <ul class="list">
+    <li><strong>Starlink for rural bandwidth.</strong> Still <span class="mono">₹3,000+/month</span>. Add a low-bandwidth backup (2D consult, async second opinion) so the rural plan doesn't wait on satellite internet.</li>
+    <li><strong>Neuralink and glasses-sized headsets.</strong> Good for the vision slide. For the near-term plan, stick to what ships in 24 months (Quest 3, Vision Pro, WebXR on phones) so it doesn't read as sci-fi.</li>
+    <li><strong>Headset discomfort.</strong> Well flagged. Add the fix: session caps, lighter hardware, mobile fallback.</li>
+    <li><strong>Privacy.</strong> The DPDP Act 2023 matters now. A short section on how DS handles it turns a threat into a moat.</li>
+  </ul>
+
+  <blockquote>Write the pitch for the person who signs the cheque, not just for the person who benefits from the service.<span class="attr">Dean, hospital CTO, investor.</span></blockquote>
+</div></section>
+
+<!-- 02 -->
+<section id="c2"><div class="wrap">
+  <div class="sec-num">02</div>
+  <h2>Areas to build on next</h2>
+  <p class="dek">The capstone lays a strong base. Five layers take DS from concept to something a buyer can act on.</p>
+  <div class="facts">
+    <div class="row"><div class="k">01 Unit economics</div><div class="v">Cost per consult, cost per training seat, gross margin, headset cost over time.</div></div>
+    <div class="row"><div class="k">02 Regulatory path</div><div class="v">How DS fits NMC Telemedicine Guidelines 2020, DPDP Act 2023, and CDSCO device rules. Design it in from day one.</div></div>
+    <div class="row"><div class="k">03 Competitive</div><div class="v">Where DS sits next to MediSim VR, Osso VR, Practo, Apollo, eSanjeevani. Sharpens the wedge.</div></div>
+    <div class="row"><div class="k">04 Pricing model</div><div class="v">What each buyer pays: colleges, hospitals, insurers, government, patients.</div></div>
+    <div class="row"><div class="k">05 Success metrics</div><div class="v">What a working pilot looks like in numbers.</div></div>
+  </div>
+  <p>Chapter 10 is a first pass at all five. All numbers are starting assumptions.</p>
+</div></section>
+
+<!-- 03 -->
+<section id="c3"><div class="wrap">
+  <div class="sec-num">03</div>
+  <h2>Turning DS into a business</h2>
+  <blockquote>The hologram doctor in a village home is not a business in 2026. But there's a real business hiding inside the deck.</blockquote>
+  <p>Headsets cost too much, rural bandwidth is patchy, and compliance is heavy. The business hiding inside the deck is <strong>medical training simulation</strong>. Start there.</p>
+
+  <h3>Three wedges, ranked</h3>
+  <figure class="figure">
+    <svg viewBox="0 0 620 252" role="img" aria-label="Bar chart of the three wedges ranked by priority: VR training highest, then remote consult, then defence training">
+      <line class="hair" x1="40" y1="196" x2="600" y2="196"/>
+      <rect class="fillink" x="70" y="46" width="120" height="150"/>
+      <text class="fmute" x="130" y="36" text-anchor="middle">RANK 1 · START HERE</text>
+      <text class="flabel" x="130" y="220" text-anchor="middle">VR training</text>
+      <text class="fmute" x="130" y="238" text-anchor="middle">colleges, hospitals</text>
+      <rect class="stroke" x="250" y="96" width="120" height="100"/>
+      <text class="fmute" x="310" y="86" text-anchor="middle">RANK 2</text>
+      <text class="flabel" x="310" y="220" text-anchor="middle">Remote consult</text>
+      <text class="fmute" x="310" y="238" text-anchor="middle">hospital chains</text>
+      <rect class="stroke" x="430" y="134" width="120" height="62"/>
+      <text class="fmute" x="490" y="124" text-anchor="middle">RANK 3</text>
+      <text class="flabel" x="490" y="220" text-anchor="middle">Defence training</text>
+      <text class="fmute" x="490" y="238" text-anchor="middle">defence medical</text>
+    </svg>
+    <div class="fcap">bar height is priority. the solid bar is where DS should start.</div>
+  </figure>
+  <div class="cards c3">
+    <div class="card lead-card">
+      <span class="tag">Rank 1 · start here</span>
+      <h4>VR medical simulation</h4>
+      <div class="who">Deans, hospital training heads</div>
+      <p>Buyers have budget. No regulator blocks you. MediSim VR proved the model.</p>
+    </div>
+    <div class="card">
+      <span class="tag grey">Rank 2</span>
+      <h4>Remote consult with IoT vitals</h4>
+      <div class="who">Apollo, Fortis, Manipal</div>
+      <p>White-label their existing telemedicine. Don't sell direct to villagers.</p>
+    </div>
+    <div class="card">
+      <span class="tag grey">Rank 3</span>
+      <h4>Military and defence training</h4>
+      <div class="who">Defence medical services</div>
+      <p>Long sales cycle, but sticky, high-margin, and the deck already flagged it.</p>
+    </div>
+  </div>
+  <div class="key"><b>Direct-to-rural-patient is a year-5 move, not year 1.</b></div>
+</div></section>
+
+<!-- 04 -->
+<section id="c4"><div class="wrap">
+  <div class="sec-num">04</div>
+  <h2>Big players and competitors</h2>
+  <p class="dek">The India telemedicine market is <span class="mono">~USD 4.48 bn</span> in 2026, growing <span class="mono">~23%</span> a year to <span class="mono">USD 12.63 bn</span> by 2031.</p>
+
+  <div class="facts">
+    <div class="row"><div class="k">Telemedicine incumbents</div><div class="v">Practo, Tata 1mg, Apollo TeleHealth, Mfine, MediBuddy, Portea. They own patients. Don't beat them on distribution. <strong>Treat them as partners or future acquirers.</strong></div></div>
+    <div class="row"><div class="k">Hospital chains</div><div class="v">Apollo, Fortis, Manipal, Max, Medanta. Apollo already partnered with Microsoft on AI copilots. <strong>First serious buyers</strong> for both training and consult.</div></div>
+    <div class="row"><div class="k">Indian XR competitors</div><div class="v"><strong>MediSim VR</strong> (Chennai, $1.6M raised) is the closest direct competitor, with a 4-year head start on content. Also Easiofy, Digital Darwin, Wundrsight, Comofi Medtech, Imaginate, Parallax Labs, HawkVisum, Xarpie Labs.</div></div>
+    <div class="row"><div class="k">Global heavyweights</div><div class="v">MindMaze (Switzerland, $350.9M), Augmedics (Israel, $225.6M), Osso VR and FundamentalVR (surgical training). <strong>If they enter India, partner or lose.</strong></div></div>
+    <div class="row"><div class="k">Hardware players</div><div class="v">Meta, Apple, Pico. Not competitors. You build on top. Prices drop when they push volume.</div></div>
+  </div>
+</div></section>
+
+<!-- 05 -->
+<section id="c5"><div class="wrap">
+  <div class="sec-num">05</div>
+  <h2>Digital Sanjivani vs Ctruh</h2>
+  <p class="dek"><strong><a href="https://ctruh.com" target="_blank" rel="noopener" class="inline-link">Ctruh</a></strong> (Bengaluru, 2022, $4.61M raised, Vinay Agastya) is a no-code platform for building 3D, AR, and VR fast and cheap. Shopify, but for spatial content. Competitors: Improbable, Hadean, HoloWorld.</p>
+  <div class="key">Two different games. Ctruh goes <b>wide</b> across industries. DS goes <b>deep</b> into one.</div>
+
+  <div class="tbl-scroll">
+  <table>
+    <caption>Side by side</caption>
+    <thead><tr><th>Dimension</th><th>Ctruh (horizontal)</th><th>DS (vertical)</th></tr></thead>
+    <tbody>
+      <tr><td>Play type</td><td>Infrastructure for many industries</td><td>Deep in one industry</td></tr>
+      <tr><td>Buyer</td><td>Any brand wanting 3D/AR</td><td>Hospitals, colleges, defence</td></tr>
+      <tr><td>Regulation</td><td>Almost none</td><td>NMC, DPDP, clinical validation</td></tr>
+      <tr><td>Sales cycle</td><td>Days to weeks</td><td><span class="mono">6-12 months</span></td></tr>
+      <tr><td>Contract size</td><td><span class="mono">₹5K-50K/month</span></td><td><span class="mono">₹8-25L/year</span> per institution</td></tr>
+      <tr><td>Moat</td><td>Platform + creator base</td><td>Clinical content + hospital contracts</td></tr>
+      <tr><td>Year-1 capital</td><td><span class="mono">₹8-15 Cr</span></td><td><span class="mono">₹2.5-3.5 Cr</span></td></tr>
+      <tr><td>5-yr survival odds</td><td><span class="mono">10-15%</span></td><td><span class="mono">40-50%</span> if executed well</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>How they relate</h3>
+  <p>Ctruh is <strong>not a competitor</strong>. It could be a build partner. Two ways to build the training product:</p>
+  <ul class="list">
+    <li><strong>Option 1.</strong> Build on Unity or Unreal. 12-18 months. Needs a 3D team.</li>
+    <li><strong>Option 2.</strong> Build on Ctruh. Much faster. The team then focuses on clinical content, IoT, and hospital sales, where the real moat is.</li>
+  </ul>
+
+  <blockquote>Ctruh solves a content problem: 3D is too slow and costly to make. DS solves a care problem: med students need safe practice, and rural patients can't reach specialists.</blockquote>
+</div></section>
+
+<!-- 06 -->
+<section id="c6"><div class="wrap">
+  <div class="sec-num">06</div>
+  <h2>Hardware cost sensitivity</h2>
+  <p class="dek">The headset is a cost we can't avoid. How much it hurts depends entirely on who pays.</p>
+
+  <div class="tbl-scroll">
+  <table>
+    <caption>Prices in India, 2026</caption>
+    <thead><tr><th>Device</th><th>Price</th></tr></thead>
+    <tbody>
+      <tr><td>Meta Quest 3S</td><td><span class="mono">₹35-40K</span></td></tr>
+      <tr><td>Meta Quest 3</td><td><span class="mono">₹50-55K</span></td></tr>
+      <tr><td>Pico 4 Ultra</td><td><span class="mono">₹55-65K</span></td></tr>
+      <tr><td>Apple Vision Pro</td><td><span class="mono">₹3.5-4L</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tbl-scroll">
+  <table>
+    <caption>Who feels the cost</caption>
+    <thead><tr><th>Buyer</th><th>Sensitivity</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Rural patient</td><td><span class="pill blocked">Blocked</span></td><td>₹40K headset vs ₹500 clinic visit. Wrong category.</td></tr>
+      <tr><td>Med college</td><td><span class="pill low">Low</span></td><td>Training budgets already exist.</td></tr>
+      <tr><td>Hospital chain</td><td><span class="pill low">Low</span></td><td>Large capex lines.</td></tr>
+      <tr><td>Defence</td><td><span class="pill low">Low</span></td><td>Used to high-cost simulation gear.</td></tr>
+      <tr><td>Small clinic</td><td><span class="pill high">High</span></td><td>Thin margins.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Three ways to make it stop mattering</h3>
+  <ul class="list">
+    <li><strong>Bundle it.</strong> <span class="mono">₹15L/year</span> license, hardware included. Buyer sees one number.</li>
+    <li><strong>Rent it.</strong> <span class="mono">₹3-5K</span> per headset per month. Buyers prefer opex over capex.</li>
+    <li><strong>Fall back to mobile AR.</strong> For basic use cases. Keep headsets for surgery sim and complex training.</li>
+  </ul>
+</div></section>
+
+<!-- 07 -->
+<section id="c7"><div class="wrap">
+  <div class="sec-num">07</div>
+  <h2>WebXR hybrid model</h2>
+  <p class="dek">Go WebXR-first and we inherit most of Ctruh's cost story. The headset becomes an upgrade, not the default.</p>
+
+  <div class="tbl-scroll">
+  <table>
+    <caption>Two-tier product</caption>
+    <thead><tr><th>Tier</th><th>Device</th><th>Use case</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>DS Lite</td><td>Phone / laptop (WebXR)</td><td>Remote consult with vitals, basic training</td><td>Near-Ctruh economics</td></tr>
+      <tr><td>DS Pro</td><td>Quest 3 / Vision Pro</td><td>Surgery sim, immersive training</td><td>Institution absorbs cost</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="key">Sales cycle for Lite drops from <b>6-12 months</b> to <b>2-4 months</b>.</div>
+
+  <h3>What else changes</h3>
+  <ul class="list">
+    <li>Gross margin looks like SaaS (70-80%).</li>
+    <li>Free browser trial becomes possible. Bottom-up adoption.</li>
+    <li>Headset revenue is upside, not the whole business.</li>
+  </ul>
+
+  <div class="note"><b>Note.</b> Building on Ctruh adds dependency. Two risks: Ctruh may launch a healthcare template later, and the platform may not support DICOM imaging, IoT vitals streaming, or DPDP-grade audit logs. Best to talk to Vinay's team before committing. Best case: DS becomes their flagship healthcare partner.</div>
+</div></section>
+
+<!-- 08 -->
+<section id="c8"><div class="wrap">
+  <div class="sec-num">08</div>
+  <h2>The patient story</h2>
+  <blockquote>She's 68. Has arthritis. The nearest cardiologist is 4 hours away.</blockquote>
+  <p>She lives in a village in Andhra. The nearest cardiologist is 4 hours away, in Vijayawada. She can't travel. So today she skips the visit, or waits until it's an emergency.</p>
+
+  <h3>Phased delivery</h3>
+  <div class="phase-row"><div class="when">Phase 1 · today</div><div><h4>Local PHC clinic</h4><p>She walks to the local PHC. A nurse fits an IoT device (BP, SpO2, ECG). She sits at a tablet. The cardiologist joins on a browser and sees her vitals live. No headset for her.</p></div></div>
+  <div class="phase-row"><div class="when">Phase 2 · 2-3 yrs</div><div><h4>AR on a smartphone</h4><p>She opens a link. Basic AR runs on her phone. The doctor appears as a 3D figure. A home BP monitor sends vitals up.</p></div></div>
+  <div class="phase-row"><div class="when">Phase 3 · 5+ yrs</div><div><h4>Glasses in the living room</h4><p>Headsets become glasses at <span class="mono">₹5-10K</span>. The hologram idea from the deck finally works.</p></div></div>
+
+  <h3>Who pays</h3>
+  <p>Not the patient. Ayushman Bharat, hospital chains, insurers, and CSR budgets pay. The patient gets it free, or pays a <span class="mono">₹50-200</span> copay.</p>
+
+  <div class="key">The two products fund each other. <b>DS Pro</b> (training) brings revenue and clinical credibility in year 1-2. Those hospital and college ties supply the doctors for <b>DS Care</b> (patient consult), so consult starts warm, not cold.</div>
+
+  <figure class="figure">
+    <svg viewBox="0 0 620 230" role="img" aria-label="Flywheel: DS Pro funds and supplies DS Care, which builds demand back to DS Pro">
+      <circle class="stroke" cx="160" cy="115" r="78"/>
+      <circle class="stroke" cx="460" cy="115" r="78"/>
+      <text class="fserif" x="160" y="108" text-anchor="middle" font-size="19">DS Pro</text>
+      <text class="fmute" x="160" y="130" text-anchor="middle">training · revenue</text>
+      <text class="fserif" x="460" y="108" text-anchor="middle" font-size="19">DS Care</text>
+      <text class="fmute" x="460" y="130" text-anchor="middle">patient consult</text>
+      <path class="stroke" d="M244 92 Q310 58 376 92"/>
+      <path class="fillink" d="M376 92 l-14 -9 l3 12 z"/>
+      <text class="fmute" x="310" y="52" text-anchor="middle">doctors + credibility</text>
+      <path class="stroke" d="M376 140 Q310 174 244 140"/>
+      <path class="fillink" d="M244 140 l14 9 l-3 -12 z"/>
+      <text class="fmute" x="310" y="192" text-anchor="middle">reach + mission proof</text>
+    </svg>
+    <div class="fcap">training funds the doctors for consult, consult proves the mission back to training.</div>
+  </figure>
+</div></section>
+
+<!-- 09 -->
+<section id="c9"><div class="wrap">
+  <div class="sec-num">09</div>
+  <h2>Cross-border consult opportunity</h2>
+  <p class="dek">Indian doctors are trusted worldwide. Apollo, Fortis, and Max already run large international patient divisions. DS moves that trust online.</p>
+
+  <div class="tbl-scroll">
+  <table>
+    <caption>The price gap</caption>
+    <thead><tr><th>Consult</th><th>US</th><th>UK private</th><th>UAE</th><th>India</th></tr></thead>
+    <tbody>
+      <tr><td>GP visit</td><td><span class="mono">$150-250</span></td><td><span class="mono">£80-150</span></td><td><span class="mono">AED 300-500</span></td><td><span class="mono">₹500-1,500</span></td></tr>
+      <tr><td>Specialist</td><td><span class="mono">$300-500</span></td><td><span class="mono">£200-400</span></td><td><span class="mono">AED 600-1,200</span></td><td><span class="mono">₹800-2,500</span></td></tr>
+      <tr><td>Second opinion</td><td><span class="mono">$500-1,500</span></td><td><span class="mono">£400-800</span></td><td><span class="mono">AED 1,500+</span></td><td><span class="mono">₹2,000-5,000</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure class="figure">
+    <svg viewBox="0 0 620 238" role="img" aria-label="Price ladder of India consult prices in rupees, showing DS cross-border sale price against domestic prices">
+      <line class="hair" x1="170" y1="196" x2="590" y2="196"/>
+      <line class="hair" x1="170" y1="190" x2="170" y2="200"/>
+      <line class="hair" x1="310" y1="190" x2="310" y2="200"/>
+      <line class="hair" x1="450" y1="190" x2="450" y2="200"/>
+      <line class="hair" x1="590" y1="190" x2="590" y2="200"/>
+      <text class="fmute" x="170" y="214" text-anchor="middle">₹0</text>
+      <text class="fmute" x="310" y="214" text-anchor="middle">₹2k</text>
+      <text class="fmute" x="450" y="214" text-anchor="middle">₹4k</text>
+      <text class="fmute" x="590" y="214" text-anchor="middle">₹6k</text>
+
+      <text class="flabel" x="158" y="52" text-anchor="end">GP visit</text>
+      <line class="stroke" x1="205" y1="48" x2="275" y2="48"/>
+      <line class="hair" x1="205" y1="43" x2="205" y2="53"/><line class="hair" x1="275" y1="43" x2="275" y2="53"/>
+      <text class="fmute" x="285" y="52">₹500-1,500</text>
+
+      <text class="flabel" x="158" y="90" text-anchor="end">Specialist</text>
+      <line class="stroke" x1="226" y1="86" x2="345" y2="86"/>
+      <line class="hair" x1="226" y1="81" x2="226" y2="91"/><line class="hair" x1="345" y1="81" x2="345" y2="91"/>
+      <text class="fmute" x="355" y="90">₹800-2,500</text>
+
+      <text class="flabel" x="158" y="128" text-anchor="end">Second opinion</text>
+      <line class="stroke" x1="310" y1="124" x2="520" y2="124"/>
+      <line class="hair" x1="310" y1="119" x2="310" y2="129"/><line class="hair" x1="520" y1="119" x2="520" y2="129"/>
+      <text class="fmute" x="530" y="128">₹2,000-5,000</text>
+
+      <text class="flabel" x="158" y="168" text-anchor="end">DS cross-border</text>
+      <line class="stroke" x1="380" y1="164" x2="520" y2="164" stroke-width="4"/>
+      <circle class="fillink" cx="380" cy="164" r="4"/><circle class="fillink" cx="520" cy="164" r="4"/>
+      <text class="flabel" x="530" y="168">₹3,000-5,000</text>
+    </svg>
+    <div class="fcap">india prices in rupees. that same second opinion is $500-1,500 abroad, so DS at ₹3,000-5,000 is 10-20x cheaper for a foreign patient.</div>
+  </figure>
+
+  <div class="key">An Indian specialist consult sold to a US patient at <b>₹3,000-5,000</b> is still 10-20x cheaper for them, and 2-3x more profitable for us.</div>
+
+  <h3>The regulatory wall</h3>
+  <ul class="list">
+    <li><strong>Prescriptions across borders are mostly illegal.</strong> An Indian doctor can't legally prescribe to a US, UK, or EU patient.</li>
+    <li><strong>Second opinions and diagnostic reviews are legal.</strong> No prescription, just interpretation. That's the opening.</li>
+    <li><strong>Wellness and coaching</strong> sit in a grey area many platforms already use.</li>
+    <li><strong>HIPAA (US), GDPR (EU), and NHS rules (UK)</strong> apply. Compliance is real, but not a blocker.</li>
+  </ul>
+
+  <h3>Three models</h3>
+  <div class="cards c3">
+    <div class="card"><span class="tag">Model 01</span><h4>Second opinion service</h4><p>Start here. The patient uploads an MRI or biopsy. An Indian oncologist reviews it. <span class="mono">₹8-15K</span> per report.</p></div>
+    <div class="card"><span class="tag grey">Model 02</span><h4>NRI health service</h4><p>Indians abroad book consults for their parents back home. Paid in USD.</p></div>
+    <div class="card"><span class="tag grey">Model 03</span><h4>B2B with foreign chains</h4><p>A local doctor holds the license; an Indian specialist gives input. This is how Teladoc works.</p></div>
+  </div>
+
+  <h3>Why MR/AR matters more here</h3>
+  <ul class="list">
+    <li>3D anatomy overlays build trust with a patient who has never met the doctor.</li>
+    <li>IoT vitals from an Apple Watch or home BP monitor give real data, not self-reports.</li>
+    <li>A shared AR view of an MRI or CT beats a PDF report.</li>
+    <li>A foreign patient will pay <span class="mono">₹8,000</span> for a consult that feels like a real specialist room, not for a plain video call.</li>
+  </ul>
+
+  <blockquote>DS connects the world's most affordable excellent doctors with the world's most underserved patients, whether they're in a Telangana village or a Manchester suburb.</blockquote>
+</div></section>
+
+<!-- 10 -->
+<section id="c10"><div class="wide">
+  <div class="sec-num">10</div>
+  <h2>Numbers, rules, pricing, metrics</h2>
+  <p class="dek">The appendix. Everything below is a starting assumption, open to revision.</p>
+
+  <h3>10.1 Unit economics</h3>
+  <div class="cards c2">
+    <div class="card">
+      <h4>DS Pro (training)</h4>
+      <ul class="list">
+        <li>License <span class="mono">₹12-18L</span> per college per year (20 headsets, unlimited students, full content)</li>
+        <li>Hardware bundled: 20 × Quest 3 = ₹10L, over 3 years = ₹3.3L/year</li>
+        <li>Content build ₹40-60L one-time per module, spread across customers</li>
+        <li>Cloud + platform ₹1L per institution per year</li>
+        <li><strong>Gross margin ~45% at 10 customers, ~72% at 50</strong></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>DS Care (patient consult)</h4>
+      <ul class="list">
+        <li>Cost per consult <span class="mono">₹180-240</span></li>
+        <li>Charged to hospital or insurer <span class="mono">₹400-600</span></li>
+        <li>Patient out-of-pocket ₹0-100</li>
+        <li>Margin per consult ₹220-360</li>
+        <li><strong>Break-even 40-50 consults/month per clinic</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="calc">
+    <div class="lab">Drag to set the number of college customers.</div>
+    <input type="range" id="range" min="1" max="50" value="10" aria-label="Number of college customers">
+    <div class="out">
+      <div><div class="v" id="oN">10</div><div class="k">colleges</div></div>
+      <div><div class="v" id="oM">45<small>%</small></div><div class="k">gross margin</div></div>
+      <div><div class="v" id="oR">₹150<small>L</small></div><div class="k">annual license revenue, at ₹15L each</div></div>
+    </div>
+    <div class="fine">Directional. Margin interpolates the two anchors above: ~45% at 10 customers, ~72% at 50.</div>
+  </div>
+
+  <p class="fold-hint">The rest of this chapter is reference. Open a section only if you need it.</p>
+
+  <details class="fold"><summary>10.2 Regulatory path</summary><div class="fold-body">
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>Rule</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>NMC Telemedicine Guidelines 2020</td><td>Consults must be by a Registered Medical Practitioner. Consent needed. Rules on prescription apply.</td></tr>
+      <tr><td>DPDP Act 2023</td><td>Health data is sensitive. Explicit consent, breach reporting in 72 hrs, DPO above 5,000 users. Cost <span class="mono">₹8-12L</span> year 1, <span class="mono">₹4-6L/year</span> after.</td></tr>
+      <tr><td>CDSCO device rules</td><td>Headsets are consumer electronics, not medical devices. But diagnostic AI on vitals may need Class B/C registration. 6-9 months.</td></tr>
+      <tr><td>ABDM</td><td>Voluntary but strategic. Unlocks government contracts and PHR interoperability.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul class="list">
+    <li>Consent flows in Telugu, Hindi, and regional languages are mandatory.</li>
+    <li>Patient can demand full data deletion within 30 days.</li>
+    <li>Prescription must be digitally signed by the RMP, never auto-generated by AI.</li>
+  </ul>
+
+  </div></details>
+
+  <details class="fold"><summary>10.3 Competitive landscape</summary><div class="fold-body">
+  <div class="facts">
+    <div class="row"><div class="k">Direct, India</div><div class="v">MediSim VR ($1.6M, Chennai), Wundrsight (mental health), Comofi, Easiofy, Digital Darwin</div></div>
+    <div class="row"><div class="k">Global ceiling</div><div class="v">Osso VR ($66M, US), FundamentalVR (haptic sim), MindMaze ($350M, Switzerland)</div></div>
+    <div class="row"><div class="k">Adjacent, consult</div><div class="v">Practo, Tata 1mg, Apollo 24/7, MediBuddy, eSanjeevani (government, free), Portea, Nightingales (home care)</div></div>
+    <div class="row"><div class="k">DS positioning</div><div class="v"><strong>First India-focused stack combining VR training + IoT vitals overlay for consult in one platform.</strong> Training funds the business. Consult scales the impact.</div></div>
+  </div>
+
+  </div></details>
+
+  <details class="fold"><summary>10.4 Pricing</summary><div class="fold-body">
+  <div class="tbl-scroll">
+  <table>
+    <caption>DS Pro, training</caption>
+    <thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+    <tbody>
+      <tr><td>Starter</td><td><span class="mono">₹8L/year</span></td><td>10 headsets, 3 modules, up to 50 students</td></tr>
+      <tr><td>Growth</td><td><span class="mono">₹15L/year</span></td><td>20 headsets, full library, unlimited students</td></tr>
+      <tr><td>Enterprise</td><td><span class="mono">₹25L+/year</span></td><td>Custom content, dedicated support, multi-campus</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="cards c2">
+    <div class="card"><h4>DS Care, sold to hospitals, insurers, schemes</h4><ul class="list">
+      <li>Platform fee <span class="mono">₹2L/month</span> per hospital or clinic network</li>
+      <li>Per-consult <span class="mono">₹150</span> platform charge</li>
+      <li>IoT device kits <span class="mono">₹8,000</span> per clinic (BP, SpO2, ECG)</li>
+      <li>Government scheme rate <span class="mono">₹80-120</span> per consult, high volume</li>
+    </ul></div>
+    <div class="card"><h4>What the patient pays</h4><ul class="list">
+      <li>Government scheme: free</li>
+      <li>Private partner clinic: <span class="mono">₹50-200</span> copay</li>
+      <li>Urban premium tier, later: <span class="mono">₹400-800</span></li>
+      <li>Free tier for training: 1 module, browser-only, no headset. Converts to paid at institution level.</li>
+    </ul></div>
+  </div>
+
+  </div></details>
+
+  <details class="fold"><summary>10.5 Success metrics</summary><div class="fold-body">
+  <div class="cards c2">
+    <div class="card">
+      <h4>Training pilot</h4>
+      <div class="who">90 days, one college, one module</div>
+      <div class="facts">
+        <div class="row"><div class="k">200+ / 30 days</div><div class="v">Student sessions</div></div>
+        <div class="row"><div class="k">18-25 min</div><div class="v">Avg session length</div></div>
+        <div class="row"><div class="k">25%+</div><div class="v">Skill improvement</div></div>
+        <div class="row"><div class="k">40+ / 50+</div><div class="v">Faculty NPS / Student NPS</div></div>
+        <div class="row"><div class="k">95%+</div><div class="v">Headset uptime</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>Patient consult pilot</h4>
+      <div class="who">90 days, 5-10 rural clinics</div>
+      <div class="facts">
+        <div class="row"><div class="k">500+</div><div class="v">Consults completed (demand proof)</div></div>
+        <div class="row"><div class="k">Under 48 hrs</div><div class="v">Wait time to specialist (vs 2-4 weeks in person)</div></div>
+        <div class="row"><div class="k">85%+</div><div class="v">Completion rate (tech and workflow works)</div></div>
+        <div class="row"><div class="k">30%+</div><div class="v">Repeat patient rate (trust signal)</div></div>
+        <div class="row"><div class="k">50+</div><div class="v">Patient NPS (adoption)</div></div>
+        <div class="row"><div class="k">85%+</div><div class="v">Diagnostic match with in-person follow-up (clinical validity)</div></div>
+        <div class="row"><div class="k">40%+</div><div class="v">Referrals avoided to district hospital (real cost saving)</div></div>
+        <div class="row"><div class="k">Under ₹200</div><div class="v">Patient out-of-pocket (affordability)</div></div>
+        <div class="row"><div class="k">Under ₹500</div><div class="v">Cost per consult to payer (unit economics hold)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="key"><b>Go:</b> 6 of 9 patient metrics hit, diagnostic match above 85%, at least one payer signs an expansion contract.</div>
+  <div class="note"><b>No-go:</b> diagnostic match under 75%, or completion rate under 60%.</div>
+  <p><strong>Why patient economics work.</strong> The patient never sees the headset or platform cost. Hospital, insurer, or government pays because a remote consult is 60-70% cheaper than in-person, or than an avoided-then-emergency admission.</p>
+  </div></details>
+</div></section>
+
+<!-- 11 -->
+<section id="c11"><div class="wrap">
+  <div class="sec-num">11</div>
+  <h2>The whole thing in one page</h2>
+  <p class="dek">DS is a two-product company. Both share the same 3D content, vitals SDK, and clinical base.</p>
+  <div class="cards c3">
+    <div class="card lead-card"><span class="tag">Funds the business</span><h4>DS Pro</h4><p>Trains med students on VR simulations. Sold to colleges as an annual license.</p></div>
+    <div class="card"><span class="tag grey">Delivers the mission</span><h4>DS Care</h4><p>Remote specialist consults to rural and mobility-limited patients via IoT-enabled clinics. Sold to hospitals, insurers, government. Patient pays little or nothing.</p></div>
+    <div class="card"><span class="tag grey">Year 2-3, optional</span><h4>DS Global</h4><p>Cross-border second opinion for foreign patients. Same doctors, same tech, foreign currency pricing.</p></div>
+  </div>
+  <div class="key">Training gives us revenue and credibility. Patient care delivers the mission. <b>Neither works without the other.</b></div>
+</div></section>
+
+<!-- 12 -->
+<section id="c12"><div class="wrap">
+  <div class="sec-num">12</div>
+  <h2>What I'd love your take on</h2>
+  <p class="dek">Four questions where your view matters more than mine. Type an answer under any of them, then send.</p>
+
+  <div class="q">
+    <button type="button"><span class="qn">01</span><span class="qt">Which one should we start with?</span><span class="qi">+</span></button>
+    <div class="body"><div class="inner"><p>I chose training as the first product. If you think we should start with patient consults or cross-border care instead, that builds a very different company. Tell me what feels right.</p><textarea placeholder="Your answer"></textarea></div></div>
+  </div>
+  <div class="q">
+    <button type="button"><span class="qn">02</span><span class="qt">How big should the first pitch be?</span><span class="qi">+</span></button>
+    <div class="body"><div class="inner"><p>We can start small with a college pilot, or go big with an investor round. Both work. They just carry different pressure.</p><textarea placeholder="Your answer"></textarea></div></div>
+  </div>
+  <div class="q">
+    <button type="button"><span class="qn">03</span><span class="qt">Do you know anyone we can talk to?</span><span class="qi">+</span></button>
+    <div class="body"><div class="inner"><p>One dean or hospital head you already know is worth more than everything in this doc.</p><textarea placeholder="A name or two"></textarea></div></div>
+  </div>
+  <div class="q">
+    <button type="button"><span class="qn">04</span><span class="qt">Did I leave out part of your idea?</span><span class="qi">+</span></button>
+    <div class="body"><div class="inner"><p>I turned your idea into a business plan. If I dropped something that matters to you, I want to hear it.</p><textarea placeholder="Tell me"></textarea></div></div>
+  </div>
+
+  <div class="cta">
+    <button class="btn" type="button" id="send">Send me your notes</button>
+    <p class="cta-hint">Opens an email to me with whatever you typed above.</p>
+  </div>
+</div></section>
+
+<!-- sources -->
+<section id="sources"><div class="wrap">
+  <div class="sec-num">References</div>
+  <h2>Sources and references</h2>
+  <p class="dek">Primary sources to verify the figures and rules above. Market sizes are directional, so confirm against the latest report before quoting them in a pitch.</p>
+  <ul class="list srcs">
+    <li><a href="https://ctruh.com" target="_blank" rel="noopener">Ctruh</a> — no-code spatial platform discussed in chapter 5. <span class="dom">ctruh.com</span></li>
+    <li><a href="https://www.nmc.org.in" target="_blank" rel="noopener">National Medical Commission</a> — Telemedicine Practice Guidelines 2020. <span class="dom">nmc.org.in</span></li>
+    <li><a href="https://www.meity.gov.in" target="_blank" rel="noopener">Ministry of Electronics and IT</a> — Digital Personal Data Protection (DPDP) Act 2023. <span class="dom">meity.gov.in</span></li>
+    <li><a href="https://cdsco.gov.in" target="_blank" rel="noopener">CDSCO</a> — medical device classification and registration. <span class="dom">cdsco.gov.in</span></li>
+    <li><a href="https://abdm.gov.in" target="_blank" rel="noopener">Ayushman Bharat Digital Mission</a> — health data interoperability. <span class="dom">abdm.gov.in</span></li>
+    <li><a href="https://nha.gov.in" target="_blank" rel="noopener">National Health Authority</a> — Ayushman Bharat, PM-JAY, the likely payer. <span class="dom">nha.gov.in</span></li>
+    <li>India telemedicine market size and CAGR: cross-check the latest India telemedicine reports from Mordor Intelligence, IMARC, or Grand View Research before quoting the $4.48B to $12.63B figure.</li>
+    <li>Competitor funding totals (MindMaze, Augmedics, Osso VR, MediSim VR): verify current numbers on Crunchbase or Tracxn, as rounds change.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Vijay prepared for Rahul. All numbers are directional and open to revision after our conversation.</p>
+</div></footer>
+</main>
+
+<script>
+(function(){
+  var TITLES={c1:'What works, what to sharpen',c2:'Areas to build on next',c3:'Turning DS into a business',c4:'Big players and competitors',c5:'Digital Sanjivani vs Ctruh',c6:'Hardware cost sensitivity',c7:'WebXR hybrid model',c8:'The patient story',c9:'Cross-border consult opportunity',c10:'Numbers, rules, pricing, metrics',c11:'The whole thing in one page',c12:"What I'd love your take on"};
+
+  // contents + jump menu
+  var toc=document.getElementById('toc-list'), jump=document.getElementById('jump');
+  Object.keys(TITLES).forEach(function(id){
+    var li=document.createElement('li');
+    li.innerHTML='<a href="#'+id+'">'+TITLES[id]+'</a>';
+    toc.appendChild(li);
+    var op=document.createElement('option'); op.value=id; op.textContent=TITLES[id]; jump.appendChild(op);
+  });
+  jump.addEventListener('change',function(){
+    if(!this.value)return;
+    var el=document.getElementById(this.value);
+    if(el)el.scrollIntoView({behavior:'smooth'});
+    this.value='';
+  });
+
+  // progress bar
+  var fill=document.getElementById('bar-fill');
+  function prog(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    fill.style.width=(h>0?(window.scrollY/h*100):0)+'%';
+  }
+  window.addEventListener('scroll',prog,{passive:true});
+  window.addEventListener('resize',prog); prog();
+
+  // calculator
+  var r=document.getElementById('range');
+  if(r){
+    var oN=document.getElementById('oN'),oM=document.getElementById('oM'),oR=document.getElementById('oR');
+    function upd(){
+      var n=+r.value;
+      var m=Math.round(45+(n-10)*(72-45)/40);
+      m=Math.max(28,Math.min(80,m));
+      oN.textContent=n;
+      oM.innerHTML=m+'<small>%</small>';
+      oR.innerHTML='₹'+(n*15)+'<small>L</small>';
+    }
+    r.addEventListener('input',upd); upd();
+  }
+
+  // questions
+  Array.prototype.forEach.call(document.querySelectorAll('.q'),function(q){
+    var btn=q.querySelector('button'), body=q.querySelector('.body');
+    btn.addEventListener('click',function(){
+      var open=q.hasAttribute('open-state');
+      if(open){ q.removeAttribute('open-state'); body.style.maxHeight='0px'; }
+      else { q.setAttribute('open-state',''); body.style.maxHeight=(body.scrollHeight+24)+'px'; }
+    });
+  });
+
+  var send=document.getElementById('send');
+  if(send)send.addEventListener('click',function(){
+    var notes=[];
+    Array.prototype.forEach.call(document.querySelectorAll('.q'),function(q,i){
+      var t=q.querySelector('textarea').value.trim();
+      if(t)notes.push((i+1)+'. '+q.querySelector('.qt').textContent+'\n'+t);
+    });
+    var body=notes.length?notes.join('\n\n'):'';
+    window.location.href='mailto:reachingoutvijay@gmail.com?subject='+encodeURIComponent('Notes on Digital Sanjivani')+'&body='+encodeURIComponent(body);
+  });
+})();
+</script>
+</body>
+</html>
